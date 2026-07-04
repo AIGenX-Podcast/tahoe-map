@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lake Tahoe: The People Behind the Places</title>
+<style>
+  :root{
+    --lake-deep:#1E5F8C; --lake-mid:#2E7DB0; --aqua:#5FB2C4; --aqua-lt:#8FD6DA;
+    --pine:#2F5D4A; --pine-lt:#3C7F5E; --granite:#8A8D91; --granite-lt:#B7B9BC;
+    --snow:#F2F7F9; --sand:#E8D9B5; --gold:#F2C14E; --peach:#F4A15C; --rose:#E07A5F;
+    --cream:#FBF3E4; --ink:#22333B; --ink-soft:#4a5a62;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;
+    color:var(--ink); background:var(--cream);
+    line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header.masthead{text-align:center;margin-bottom:18px}
+  .kicker{font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--rose);font-weight:700}
+  h1{font-size:clamp(28px,5vw,46px);margin:.18em 0 .1em;color:var(--lake-deep);line-height:1.05}
+  .dek{max-width:640px;margin:.4em auto 0;color:var(--ink-soft);font-size:clamp(15px,2.2vw,18px)}
+  .stage{display:grid;grid-template-columns:1fr;gap:22px;margin-top:26px}
+  @media(min-width:920px){.stage{grid-template-columns:1.35fr .9fr;align-items:start}}
+  .mapcard{position:relative;background:var(--cream);border-radius:18px;overflow:hidden;
+    box-shadow:0 10px 34px rgba(30,63,90,.16);border:1px solid rgba(30,63,90,.08)}
+  .mapbox{position:relative;width:100%;padding-bottom:100%}
+  .mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pin{position:absolute;transform:translate(-50%,-100%);border:none;background:none;
+    cursor:pointer;padding:0;line-height:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.28));
+    transition:transform .13s ease}
+  .pin:hover,.pin:focus-visible{transform:translate(-50%,-100%) scale(1.18);outline:none;z-index:5}
+  .pin svg{width:30px;height:40px}
+  .pin.active .pin-body{fill:var(--gold)}
+  .pin .pin-body{fill:var(--rose)}
+  .pin .pin-dot{fill:#fff}
+  .pin-label{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);
+    background:rgba(34,51,59,.92);color:#fff;font-family:ui-sans-serif,system-ui,sans-serif;
+    font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;
+    pointer-events:none;transition:opacity .12s}
+  .pin:hover .pin-label,.pin:focus-visible .pin-label{opacity:1}
+  /* Panel */
+  .panel{background:#fff;border-radius:18px;box-shadow:0 10px 34px rgba(30,63,90,.14);
+    border:1px solid rgba(30,63,90,.08);padding:24px 24px 26px;min-height:200px}
+  .panel .empty{color:var(--ink-soft)}
+  .panel .empty .big{font-size:20px;color:var(--lake-deep);font-weight:600;margin-bottom:6px;display:block}
+  .p-area{font-family:ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+    font-size:11px;color:var(--pine-lt);font-weight:700}
+  .p-name{font-size:26px;color:var(--lake-deep);margin:.14em 0 .05em;line-height:1.12}
+  .p-tag{font-style:italic;color:var(--rose);margin-bottom:14px}
+  .p-sec{margin-top:16px}
+  .p-sec h4{font-family:ui-sans-serif,system-ui,sans-serif;font-size:11px;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--granite);margin:0 0 5px}
+  .p-sec p{margin:0;font-size:15.5px}
+  .p-story{background:linear-gradient(180deg,rgba(95,178,196,.10),rgba(60,127,94,.08));
+    border-left:3px solid var(--pine-lt);border-radius:0 10px 10px 0;padding:12px 14px}
+  .p-org{font-weight:700;color:var(--pine)}
+  .cta{display:inline-block;margin-top:14px;background:var(--rose);color:#fff;text-decoration:none;
+    font-family:ui-sans-serif,system-ui,sans-serif;font-weight:600;font-size:14px;
+    padding:10px 18px;border-radius:999px;transition:background .15s}
+  .cta:hover{background:#c9634b}
+  .verify{margin-top:10px;font-size:12px;color:var(--granite);font-family:ui-sans-serif,system-ui,sans-serif}
+  .verify.ok::before{content:"\2713 ";color:var(--pine-lt);font-weight:700}
+  /* Index list */
+  .index{margin-top:34px}
+  .index h3{color:var(--lake-deep);font-size:18px;margin:0 0 12px}
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{font-family:ui-sans-serif,system-ui,sans-serif;font-size:13px;border:1px solid rgba(30,63,90,.18);
+    background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;transition:.13s}
+  .chip:hover{background:var(--lake-deep);color:#fff;border-color:var(--lake-deep)}
+  footer{margin-top:44px;text-align:center;color:var(--ink-soft);font-size:13px;
+    font-family:ui-sans-serif,system-ui,sans-serif}
+  footer .made{margin-top:6px;font-size:12px;color:var(--granite)}
+  a.plain{color:var(--lake-mid)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="kicker">A Lake Tahoe Story Map</div>
+    <h1>The People Behind the Places</h1>
+    <p class="dek">Eleven of Tahoe's most beloved spots, and the nonprofits whose work keeps each one magical. Tap a pin to explore where to go, why it matters, and how you can help.</p>
+  </header>
+
+  <div class="stage">
+    <div class="mapcard">
+      <div class="mapbox" id="mapbox">
+        <svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" role="img">
+  <defs>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF3E4"/>
+      <stop offset="1" stop-color="#F6E9CE"/>
+    </linearGradient>
+    <radialGradient id="glowG" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F2C14E" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#F2C14E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lakeG" cx="0.53" cy="0.40" r="0.75">
+      <stop offset="0" stop-color="#2E7DB0"/>
+      <stop offset="0.6" stop-color="#5FB2C4"/>
+      <stop offset="1" stop-color="#8FD6DA"/>
+    </radialGradient>
+    <radialGradient id="deepG" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1E5F8C" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#1E5F8C" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="grainG" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8D9B5" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#E8D9B5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="graniteG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#B7B9BC"/>
+      <stop offset="1" stop-color="#8A8D91"/>
+    </linearGradient>
+    <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2F7F9"/>
+      <stop offset="1" stop-color="#E7EFF3"/>
+    </linearGradient>
+    <linearGradient id="alpenG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2C14E"/>
+      <stop offset="0.5" stop-color="#F4A15C"/>
+      <stop offset="1" stop-color="#E07A5F"/>
+    </linearGradient>
+    <path id="lakeshape" d="M798.4 258.2 C799.5 267.3 791.3 281.3 792.1 288.5 C792.9 295.7 801.3 282.8 803.2 301.4 C805.0 320.0 803.9 379.6 803.2 400.2 C802.4 420.8 802.8 414.4 798.6 424.9 C794.3 435.4 782.1 452.8 777.7 463.0 C773.3 473.2 772.9 478.0 772.0 486.1 C771.2 494.1 771.2 501.2 772.7 511.3 C774.2 521.4 779.1 524.7 781.0 546.7 C782.8 568.7 784.5 613.4 784.0 643.2 C783.5 673.1 780.6 704.5 777.7 725.7 C774.8 747.0 772.2 757.7 766.6 770.6 C760.9 783.6 754.5 794.2 743.7 803.2 C733.0 812.2 715.6 819.0 702.1 824.5 C688.6 830.0 672.8 834.1 662.7 836.3 C652.6 838.6 647.6 838.8 641.6 838.0 C635.5 837.2 631.2 834.8 626.3 831.3 C621.4 827.7 617.8 821.1 612.2 816.7 C606.6 812.3 599.6 808.1 592.8 804.9 C586.0 801.7 578.5 798.5 571.2 797.6 C563.9 796.7 556.3 797.9 549.1 799.4 C542.0 801.0 532.8 804.7 528.4 807.1 C524.0 809.5 521.7 811.8 522.5 813.7 C523.2 815.6 528.2 817.9 532.8 818.5 C537.5 819.1 546.8 825.3 550.6 817.6 C554.4 809.9 555.2 784.2 555.8 772.3 C556.3 760.5 556.3 759.5 553.8 746.5 C551.3 733.5 543.8 716.9 540.5 694.3 C537.2 671.8 535.6 628.6 533.8 611.2 C531.9 593.8 533.3 596.4 529.4 589.9 C525.5 583.4 517.4 576.2 510.5 572.5 C503.5 568.8 494.7 570.0 487.6 567.4 C480.5 564.9 472.6 564.6 467.8 557.3 C463.0 550.0 459.4 533.9 458.8 523.7 C458.3 513.5 461.0 505.8 464.3 496.2 C467.5 486.5 460.2 494.7 478.4 465.9 C496.7 437.0 551.4 353.5 573.6 323.3 C595.8 293.1 597.1 294.7 611.7 284.6 C626.4 274.4 651.7 265.2 661.6 262.1 C671.5 259.0 667.6 264.0 671.0 266.0 C674.4 268.1 678.2 272.3 682.1 274.4 C686.0 276.6 690.2 279.8 694.3 278.9 C698.4 278.1 701.2 277.6 706.7 269.4 C712.2 261.2 723.0 237.2 727.2 229.5 C731.3 221.9 726.0 225.0 731.5 223.4 C737.0 221.8 751.1 218.3 760.0 220.0 C769.0 221.7 778.7 227.1 785.1 233.5 C791.5 239.8 797.2 249.0 798.4 258.2 Z"/>
+    <path id="pine" d="M0 0 L-2 0 L-2 -3 L-7 -3 L-3.5 -9 L-6 -9 L-2.5 -14 L-4.5 -14 L0 -21 L4.5 -14 L2.5 -14 L6 -9 L3.5 -9 L7 -3 L2 -3 L2 0 Z"/>
+  </defs>
+
+  <path d="M0 0 H1000 V1000 H0 Z" fill="url(#skyG)"/>
+
+  <circle cx="620" cy="130" r="150" fill="url(#glowG)"/>
+  <circle cx="620" cy="122" r="42" fill="#F2C14E" opacity="0.55"/>
+  <circle cx="620" cy="122" r="28" fill="#F2C14E" opacity="0.6"/>
+
+  <circle cx="220" cy="520" r="210" fill="url(#grainG)"/>
+  <circle cx="820" cy="840" r="190" fill="url(#grainG)"/>
+  <circle cx="520" cy="140" r="180" fill="url(#grainG)"/>
+  <circle cx="880" cy="300" r="160" fill="url(#grainG)"/>
+
+  <path d="M410 218 C450 172 500 148 555 158 C600 166 640 138 690 146 C740 154 790 178 838 212 L838 218 L410 218 Z" fill="#E07A5F" opacity="0.26"/>
+  <path d="M440 224 C480 190 525 176 575 184 C620 191 665 168 710 176 C755 184 800 200 835 222 L835 224 L440 224 Z" fill="#F4A15C" opacity="0.32"/>
+
+  <g>
+    <path d="M118 252 C146 194 172 148 198 126 C224 149 248 196 268 252 C218 264 164 262 118 252 Z" fill="url(#graniteG)"/>
+    <path d="M186 148 C190 140 194 132 198 128 C203 133 207 141 211 149 C206 154 202 148 198 152 C193 148 190 155 186 148 Z" fill="url(#snowG)"/>
+    <path d="M198 128 C203 133 207 141 211 149 C207 153 204 149 201 152 L198 128 Z" fill="url(#alpenG)" opacity="0.5"/>
+    <path d="M256 254 C278 208 298 170 320 150 C342 170 360 210 376 252 C336 262 292 262 256 254 Z" fill="url(#graniteG)" opacity="0.92"/>
+  </g>
+
+  <g>
+    <path d="M85 575 C125 470 170 380 218 338 C262 380 305 472 338 575 C255 594 168 594 85 575 Z" fill="url(#graniteG)"/>
+    <path d="M196 373 C204 358 211 347 218 340 C226 348 233 359 240 374 C233 381 227 373 219 379 C211 373 204 381 196 373 Z" fill="url(#snowG)"/>
+    <path d="M218 340 C226 348 233 359 240 374 C234 380 229 374 222 378 L218 340 Z" fill="url(#alpenG)" opacity="0.5"/>
+    <path d="M195 648 C240 548 288 452 336 410 C380 452 414 550 428 645 C355 672 268 670 195 648 Z" fill="url(#graniteG)"/>
+    <path d="M312 446 C320 431 328 419 336 411 C344 420 352 432 359 447 C352 454 346 446 338 451 C330 446 322 454 312 446 Z" fill="url(#snowG)"/>
+    <path d="M336 411 C344 420 352 432 359 447 C353 453 348 447 341 450 L336 411 Z" fill="url(#alpenG)" opacity="0.5"/>
+    <path d="M318 772 C342 702 364 640 390 606 C416 641 434 705 450 770 C405 785 360 784 318 772 Z" fill="url(#graniteG)"/>
+    <path d="M374 638 C379 627 384 617 390 610 C396 618 401 628 406 639 C400 645 395 638 389 643 C384 638 379 645 374 638 Z" fill="url(#snowG)"/>
+    <path d="M390 610 C396 618 401 628 406 639 C401 644 397 639 392 642 L390 610 Z" fill="url(#alpenG)" opacity="0.5"/>
+  </g>
+
+  <g>
+    <path d="M848 472 C872 402 897 342 919 316 C939 344 952 406 958 470 C922 486 882 484 848 472 Z" fill="url(#graniteG)"/>
+    <path d="M904 350 C909 338 914 327 919 320 C924 328 929 339 934 351 C928 357 923 350 918 355 C913 350 908 357 904 350 Z" fill="url(#snowG)"/>
+    <path d="M919 320 C914 327 909 338 904 350 C909 356 913 351 917 355 L919 320 Z" fill="url(#alpenG)" opacity="0.5"/>
+    <path d="M842 646 C866 578 889 522 910 496 C932 524 948 580 956 642 C918 658 876 656 842 646 Z" fill="url(#graniteG)"/>
+    <path d="M898 526 C902 516 906 506 910 500 C914 507 918 517 922 527 C917 532 913 526 909 530 C905 526 901 532 898 526 Z" fill="url(#snowG)"/>
+  </g>
+
+  <path d="M470 952 C520 902 575 888 625 906 C660 918 685 912 715 900 C760 884 810 896 845 930 L845 952 Z" fill="#3C7F5E" opacity="0.22"/>
+
+  <g fill="#3C7F5E" opacity="0.16">
+    <circle cx="430" cy="330" r="36"/>
+    <circle cx="400" cy="440" r="30"/>
+    <circle cx="392" cy="548" r="34"/>
+    <circle cx="398" cy="656" r="30"/>
+    <circle cx="586" cy="242" r="34"/>
+    <circle cx="668" cy="244" r="38"/>
+    <circle cx="769" cy="209" r="32"/>
+    <circle cx="846" cy="352" r="30"/>
+    <circle cx="858" cy="600" r="28"/>
+    <circle cx="796" cy="724" r="34"/>
+    <circle cx="722" cy="858" r="30"/>
+    <circle cx="486" cy="824" r="30"/>
+    <circle cx="150" cy="238" r="26"/>
+    <circle cx="318" cy="232" r="26"/>
+  </g>
+
+  <path d="M178 214 C188 200 216 193 246 195 C278 197 300 205 304 216 C297 227 268 233 236 232 C206 231 184 226 178 214 Z" fill="url(#lakeG)" stroke="#E8D9B5" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M200 214 C212 206 236 203 258 205 C276 207 288 211 290 215" fill="none" stroke="#8FD6DA" stroke-width="1.4" opacity="0.6" stroke-linecap="round"/>
+
+  <use href="#lakeshape" fill="#8FD6DA" stroke="#E8D9B5" stroke-width="12" stroke-linejoin="round"/>
+  <use href="#lakeshape" fill="url(#lakeG)" stroke="#5FB2C4" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="640" cy="460" r="160" fill="url(#deepG)"/>
+  <circle cx="640" cy="300" r="60" fill="#F4A15C" opacity="0.10"/>
+
+  <use href="#lakeshape" fill="none" stroke="#8FD6DA" stroke-width="2" opacity="0.5" transform="translate(116.6,99.2) scale(0.82)"/>
+  <use href="#lakeshape" fill="none" stroke="#8FD6DA" stroke-width="2.4" opacity="0.4" transform="translate(246.2,209.3) scale(0.62)"/>
+  <use href="#lakeshape" fill="none" stroke="#F2F7F9" stroke-width="3" opacity="0.35" transform="translate(375.7,319.5) scale(0.42)"/>
+
+  <g fill="none" stroke="#F2F7F9" stroke-width="2" stroke-linecap="round" opacity="0.5">
+    <path d="M600 430 q15 -6 30 0"/>
+    <path d="M650 472 q15 -6 30 0"/>
+    <path d="M590 520 q15 -6 30 0"/>
+    <path d="M660 562 q15 -6 30 0"/>
+  </g>
+
+  <path d="M631 830 C661 846 695 847 715 835 C703 825 653 821 631 830 Z" fill="#E8D9B5" opacity="0.9"/>
+  <path d="M789 323 C797 339 799 359 795 377 C788 373 785 347 789 323 Z" fill="#E8D9B5" opacity="0.85"/>
+  <circle cx="538" cy="813" r="2.6" fill="#3C7F5E"/>
+
+  <g stroke="none">
+    <use href="#pine" transform="translate(548,262) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(568,252) scale(1.1)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(590,266) scale(0.8)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(612,250)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(636,262) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(658,248) scale(1.1)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(682,262) scale(0.8)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(707,256)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(750,207) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(782,216) scale(1.05)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(820,300) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(838,340) scale(0.9)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(858,362) scale(1.1)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(876,398) scale(0.85)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(842,430)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(864,452) scale(0.9)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(852,566) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(858,606)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(806,690) scale(0.95)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(826,712) scale(1.1)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(786,742) scale(0.85)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(808,756)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(720,852) scale(0.95)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(748,830) scale(1.1)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(772,800) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(498,838) scale(0.95)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(524,866) scale(1.05)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(470,792)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(452,768) scale(0.85)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(478,772) scale(0.85)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(462,690) scale(0.8)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(440,700)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(420,648) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(412,586) scale(1.1)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(408,530) scale(0.95)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(414,452)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(424,408) scale(0.85)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(440,362) scale(1.05)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(468,318) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(496,278)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(140,236) scale(0.8)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(166,248) scale(0.95)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(206,252) scale(0.7)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(282,250) scale(0.75)" fill="#3C7F5E"/>
+    <use href="#pine" transform="translate(310,242) scale(0.9)" fill="#2F5D4A"/>
+    <use href="#pine" transform="translate(334,230) scale(0.8)" fill="#3C7F5E"/>
+  </g>
+
+  <g fill="#8A8D91" opacity="0.25">
+    <circle cx="120" cy="320" r="1.3"/><circle cx="180" cy="430" r="1.3"/>
+    <circle cx="140" cy="560" r="1.3"/><circle cx="210" cy="680" r="1.3"/>
+    <circle cx="160" cy="760" r="1.3"/><circle cx="300" cy="860" r="1.3"/>
+    <circle cx="360" cy="300" r="1.3"/><circle cx="90" cy="200" r="1.3"/>
+    <circle cx="900" cy="180" r="1.3"/><circle cx="930" cy="720" r="1.3"/>
+    <circle cx="880" cy="800" r="1.3"/><circle cx="760" cy="920" r="1.3"/>
+    <circle cx="250" cy="590" r="1.3"/><circle cx="540" cy="120" r="1.3"/>
+    <circle cx="760" cy="120" r="1.3"/><circle cx="420" cy="880" r="1.3"/>
+  </g>
+
+  <g transform="translate(118,876)">
+    <circle r="36" fill="#FBF3E4" stroke="#E07A5F" stroke-width="2"/>
+    <circle r="30" fill="none" stroke="#F2C14E" stroke-width="1.2" stroke-dasharray="2 4"/>
+    <polygon points="0,-15 3,-3 15,0 3,3 0,15 -3,3 -15,0 -3,-3" fill="#F2C14E" transform="rotate(45)"/>
+    <polygon points="0,-26 5,-5 26,0 5,5 0,26 -5,5 -26,0 -5,-5" fill="#E07A5F"/>
+    <circle r="4" fill="#2F5D4A"/>
+    <circle r="1.8" fill="#FBF3E4"/>
+    <circle cy="-31" r="2.5" fill="#E07A5F"/>
+  </g>
+
+  <path d="M52 30 H948 Q970 30 970 52 V948 Q970 970 948 970 H52 Q30 970 30 948 V52 Q30 30 52 30 Z" fill="none" stroke="#E07A5F" stroke-width="3"/>
+  <path d="M62 44 H938 Q956 44 956 62 V938 Q956 956 938 956 H62 Q44 956 44 938 V62 Q44 44 62 44 Z" fill="none" stroke="#F2C14E" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 9"/>
+  <circle cx="52" cy="52" r="3.5" fill="#3C7F5E"/>
+  <circle cx="948" cy="52" r="3.5" fill="#3C7F5E"/>
+  <circle cx="52" cy="948" r="3.5" fill="#3C7F5E"/>
+  <circle cx="948" cy="948" r="3.5" fill="#3C7F5E"/>
+</svg>
+        <div id="pins"></div>
+      </div>
+    </div>
+    <aside class="panel" id="panel">
+      <div class="empty">
+        <span class="big">Pick a place</span>
+        Every pin pairs a destination with the people protecting it. Start anywhere, this is a wander, not a checklist.
+      </div>
+    </aside>
+  </div>
+
+  <section class="index">
+    <h3>All eleven places</h3>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <footer>
+    A concept prototype created for the Tahoe Fund.
+    <div class="made">Researched and written by Fable 5, fact-checked by Claude Opus, assembled with Claude Code.</div>
+  </footer>
+</div>
+
+<script>
+// Pin coordinates on the 1000x1000 map viewBox, keyed by spot id (must match the illustrated geography).
+var COORDS = {
+  "east-shore":        {x:785, y:320},
+  "sand-harbor":       {x:800, y:380},
+  "monkey-rock-flume": {x:835, y:520},
+  "trt-meadows":       {x:860, y:235},
+  "donner-summit":     {x:240, y:210},
+  "sugar-pine-point":  {x:450, y:490},
+  "meeks-bay":         {x:455, y:610},
+  "emerald-bay":       {x:486, y:740},
+  "taylor-creek":      {x:555, y:795},
+  "van-sickle":        {x:690, y:800},
+  "south-shore-trails":{x:620, y:855}
+};
+
+var DATA = [{"id": "east-shore", "name": "Tahoe East Shore Trail", "area": "East Shore (Incline Village to Sand Harbor)", "tagline": "Three miles of Tahoe blue, earned together", "whyGo": "This is the walk that makes first-timers gasp and locals fall in love all over again. Three miles of smooth, 10-foot-wide path hug the boulder-strewn east shore between Incline Village and Sand Harbor, with 16 vista points, 11 beach access spots, and water so clear it looks Caribbean. Since opening in 2019 it has become the signature way to experience Tahoe's most photographed shoreline without dodging highway traffic.", "logistics": "3 miles one way, paved and ADA accessible, with a grade that never exceeds 8 percent. Park in the 91-spot Bullwheel lot at the north end near Tunnel Creek Cafe (peak-season fees apply), or start at Sand Harbor State Park (vehicle day-use fee, $2 by bike or on foot). Roadside parking on SR 28 is prohibited; the East Shore Express shuttle runs in summer ($3 general, $1.50 seniors and disabled). Best April through October, open sunrise to sunset. Leashed dogs welcome, though shade is scarce and it gets hot midday. Pedal-assist e-bikes OK, motorized scooters not.", "story": "The Tahoe Fund helped make this trail real, rallying more than 600 donors and helping secure the $12.5 million federal grant that brought it to life, alongside partners like the Tahoe Transportation District, Nevada Division of State Parks, and the US Forest Service. Just as important, they thought past the ribbon cutting: the Tahoe Trails Endowment they created, with a $3 million goal, funds the long-term care of this path and trails across the basin. Now they are championing the next stretch, committing $2 million in philanthropic funds to extend the trail from Sand Harbor to Spooner Summit.", "howToHelp": "Donate at tahoefund.org to support the Sand Harbor to Spooner extension and the Tahoe Trails Endowment. Gifts of $100 or more join the donor recognition wall at the trailhead, and engraved bear pavers and trout plaques along the trail are available, with the trout plaque at the $5,000 level.", "org": "Tahoe Fund", "orgUrl": "https://www.tahoefund.org", "orgVerified": true}, {"id": "sand-harbor", "name": "Sand Harbor (and Tahoe water clarity)", "area": "East Shore", "tagline": "Where Tahoe shows off its famous blue", "whyGo": "Sand Harbor is the postcard: giant granite boulders, half-moon coves, and water so clear you can watch your kayak's shadow glide over the bottom. It is the East Shore's best swimming and paddling beach, and on summer evenings the Lake Tahoe Shakespeare Festival stages plays in a natural amphitheater right on the sand. If you only see one Tahoe beach, make it this one.", "logistics": "On Highway 28, about 3 miles south of Incline Village. Park entry is $10 for Nevada vehicles and $15 out of state. From May 1 to September 30 you need a day-use reservation at reservenevada.com to drive in between 8 and 10:30 am, and advance bookings add a $5 processing fee. Skip the parking stress by biking or walking the paved 3-mile Tahoe East Shore Trail from Incline Village. Great for kids thanks to shallow, sandy coves. Dogs are banned from the park from April 15 to October 15, so leave them home in summer, though leashed dogs are welcome on the East Shore Trail.", "story": "That see-to-the-bottom water is not luck. The League to Save Lake Tahoe, the folks behind the Keep Tahoe Blue sticker, have defended the lake's clarity since 1957. Their Tahoe Blue Crew volunteers adopt and clean beaches and trails around the basin, and every July 5th they run Tahoe's biggest beach cleanup after the busiest day of the year. Their Eyes on the Lake program, launched in 2014, trains paddlers to spot aquatic invasive plants before they spread, and the League helped pioneer the bubble curtains at the Tahoe Keys that corral invasive weed fragments before they reach open water. It matters: UC Davis measured average clarity at 69.2 feet in 2025, still well short of the historic 97.4 feet, so every pound of litter and every invasive plant caught early counts.", "howToHelp": "Join the annual July 5th Keep Tahoe Red, White and Blue Cleanup or another community cleanup, adopt a spot as a Tahoe Blue Crew leader, or get trained as an Eyes on the Lake volunteer and report invasive plants while you paddle. You can also become a member or donate at keeptahoeblue.org. And the easy one: pack out everything you bring to Sand Harbor.", "org": "League to Save Lake Tahoe (Keep Tahoe Blue)", "orgUrl": "https://www.keeptahoeblue.org", "orgVerified": true}, {"id": "monkey-rock-flume", "name": "Monkey Rock & the Flume Trail", "area": "East Shore (Tunnel Creek Road to Marlette Lake / Spooner)", "tagline": "Where the whole lake shows off at once", "whyGo": "Monkey Rock is the East Shore's favorite short hike, a granite gorilla gazing out over what many locals call the single best panoramic view of Lake Tahoe. Keep climbing Tunnel Creek Road and you reach the legendary Flume Trail, a narrow bench cut riding the old Marlette water flume line roughly 1,600 feet above the water. Ride it once and the postcard views follow you around for the rest of your life.", "logistics": "Monkey Rock: start behind Tunnel Creek Café off Highway 28 in Incline Village, about 2.5 miles round trip with roughly 500 feet of gain, family friendly, dogs on leash. Paid parking at the trailhead lot. Flume Trail: the classic Marlette ride is about 14 miles point to point from Spooner Lake to Tunnel Creek, intermediate but exposed in spots. Flume Trail Bikes in Incline Village runs shuttles to Spooner Lake (state park entry fee applies). Best June through October. Check current conditions first, as Marlette Lake Dam repair work has caused a midweek closure in the middle of the Flume, with an Incline Flume out-and-back offered as an alternate.", "story": "This hillside is a Tahoe Fund showcase. The Fund secured a $130,000 Recreational Trails Program grant toward the roughly $200,000 restoration of the Incline Flume Trail, the \"other flume,\" turning a beloved informal path into an officially designated Forest Service trail in May 2017, complete with a rebuilt tread, a retaining wall, wayfinding signage, and the nearby historic bullwheel, with more than 2,000 volunteer hours from partners like TAMBA, the Tahoe Rim Trail Association, Friends of Incline Trails, and Nevada Land Trust. Then the Fund helped fund the new 2.28-mile Tunnel Creek Singletrack, with phase-one construction begun in 2023, giving riders coming off the Flume a safe, quiet descent instead of the sandy old road that famously sent bikers over their handlebars.", "howToHelp": "Donate to the Tahoe Fund or become a member at tahoefund.org to back trail projects like these across the basin. Prefer sweat equity? The Fund's partners on this hillside, TAMBA (tamba.org) and the Tahoe Rim Trail Association (tahoerimtrail.org), host volunteer trail-work days every season.", "org": "Tahoe Fund", "orgUrl": "https://www.tahoefund.org", "orgVerified": true}, {"id": "trt-meadows", "name": "Tahoe Rim Trail at Tahoe Meadows", "area": "Northeast (Mt. Rose Highway)", "tagline": "Where the basin's grandest loop begins gently", "whyGo": "Tahoe Meadows is the softest doorway into the 174-mile Tahoe Rim Trail, a high subalpine meadow at about 8,700 feet where snowmelt creeks braid through wildflowers each July. The flat 1.3-mile Interpretive Loop, with its boardwalk and trailside signs, lets toddlers and grandparents share the same trail that thru-hikers follow around the entire lake. Come at golden hour and the whole meadow glows.", "logistics": "On the Mt. Rose Highway (NV-431), about 7 miles above Incline Village. Trailhead parking with vault toilets, no fee or permit for day hikes. The Interpretive Loop is 1.3 flat miles, boardwalk sections included, great for strollers and small kids. Ambitious hikers can continue south on the Rim Trail toward Spooner Summit. Dogs welcome on leash. Best July through October; snow lingers into early summer.", "story": "The Tahoe Rim Trail Association built and maintains the full loop around the lake, and Tahoe Meadows is one of its busiest work sites. Working with the Humboldt-Toiyabe National Forest, TRTA has been rebuilding the meadow's aging boardwalk plank by plank, with more than 800 feet already replaced and volunteers finishing the final stretch in summer 2026, so thousands of feet can cross the fragile wetland without trampling it. Earlier in the season, volunteer crews cleared over 250 downed trees from the trail before the paid seasonal crew even started in June.", "howToHelp": "Join a TRTA trail workday (Tahoe Meadows boardwalk days run Wednesdays and Thursdays this July), no experience needed, tools provided. Become a member or donate at tahoerimtrail.org, or adopt a mile or a vista. You can also volunteer as a trail ambassador or guide, or support crews as a camp chef at multi-day stewardship camps.", "org": "Tahoe Rim Trail Association", "orgUrl": "https://tahoerimtrail.org", "orgVerified": true}, {"id": "donner-summit", "name": "Donner Summit & Royal Gorge", "area": "Northwest (near Truckee and Donner Lake)", "tagline": "Granite headwaters saved by a town", "whyGo": "Donner Summit is where the Sierra shows off, granite domes, wildflower meadows, and views that drop away into the Royal Gorge of the North Fork American River. Van Norden Meadow spreads out below the old ski trails, and in winter this becomes some of the best cross-country skiing in America, with a 200 kilometer trail system managed by Sugar Bowl. It feels wild, but it is wild on purpose, because this landscape was nearly lost to development.", "logistics": "About 20 minutes west of Truckee via I-80, exit at Soda Springs and follow Soda Springs Road. Trailheads include Summit Valley History (near the Van Norden Lake dam), Lyle's Lookout, and Hoelter Hall. Trails range from the easy 3 mile Lyle's Lookout to Devil's Peak, to the moderate 5 mile Point Mariah with its Royal Gorge overlook, up to the 13 mile Royal Gorge Rim route. Summer access is free with no permits. Dogs welcome, pack out waste. No camping, and no fires of any kind, including camp stoves. Winter turns it into a groomed Nordic ski area, with trail passes through Sugar Bowl's Royal Gorge Cross Country.", "story": "In 2012, after developers had eyed Royal Gorge for years, the property went into foreclosure. The Truckee Donner Land Trust ran a five month grassroots campaign, rallied more than 1,000 donors, and raised $11.25 million to buy 3,000 acres on the summit, protecting the meadows, peaks, and Nordic trails forever. The Land Trust, founded in 1990, has now preserved more than 45,000 acres across the region. Stewardship continues today: in 2025, Land Trust staff and Sugar Pine Foundation volunteers planted 180 white pines at Royal Gorge as part of more than 350 acres of forest health work, protecting the headwaters of the South Yuba and North Fork American rivers that supply water to millions in California and Nevada.", "howToHelp": "Join a volunteer trail building or restoration day, become a member or donor to fund acquisitions and stewardship, or sign up for a docent-led hike. See the Land Trust's How To Help page for current opportunities. Contact: info@tdlandtrust.org or (530) 582-4711.", "org": "Truckee Donner Land Trust", "orgUrl": "https://www.truckeedonnerlandtrust.org/", "orgVerified": true}, {"id": "sugar-pine-point", "name": "Sugar Pine Point State Park", "area": "West Shore", "tagline": "Old-growth pines and a lakeside estate", "whyGo": "This is one of the finest natural stretches left on Lake Tahoe, with nearly two miles of shoreline and a dense forest of pine, fir, cedar and aspen. A portion of the park is recognized old-growth forest, with some of the oldest trees several centuries old, and the grand Hellman-Ehrman Mansion sits right at the water's edge. In winter the same forest becomes a quiet cross-country ski haven.", "logistics": "On the West Shore off Highway 89, about 10 miles south of Tahoe City. Day-use parking runs about $10 per vehicle, free if you are camping here. Mansion tours run seasonally from Memorial Day weekend through September 30, with a small ticket fee, though the interior schedule can shift year to year, so confirm current tour times before you go. The grounds are open to walk year-round. Trails are mostly gentle and family-friendly, with over 20 kilometers of marked ski trails in winter. Give yourself a half day. Best from late spring through fall for the mansion and swimming, or midwinter for skiing. Dogs are allowed on leash in developed areas only, such as campsites, paved roads and paths, so check current rules at the entrance.", "story": "The park takes its name from the sugar pine, the tallest of the world's pines, and that is exactly the tree the Sugar Pine Foundation is fighting to save. Sugar pines and other white pines have been hit hard across the Tahoe Basin by a non-native fungus called white pine blister rust, which kills the large majority of the trees it infects. The Foundation, started in 2004 by former Forest Service technician John Pickett, hunts down the rare trees that carry a natural resistance to the disease, collects their cones, grows the seedlings, and replants that hardier next generation. With help from thousands of volunteers and local schoolchildren each spring and fall, they now put more than 10,000 trees a year back into the basin, over 260,000 since 2008, so the namesake pines of places like this one have a future.", "howToHelp": "Join a community planting day in spring or fall, where volunteers of all ages help get thousands of seedlings in the ground. You can also become a member or donate, buy a resistant sugar pine seedling to plant yourself, or support the seed-collection and nursery work directly through their website.", "org": "Sugar Pine Foundation", "orgUrl": "https://sugarpinefoundation.org/", "orgVerified": true}, {"id": "meeks-bay", "name": "Meeks Bay Restoration", "area": "West Shore", "tagline": "Washoe hands healing meadow, creek, and shore", "whyGo": "Meeks Bay is one of the prettiest coves on the West Shore, turquoise water over pale sand at the mouth of Meeks Creek. It is also the most visible place at Tahoe where the lake's original stewards, the Washoe people, are leading the healing of their ancestral homeland, Daaw. Walk the trail along Meeks Meadow and you are watching a landscape begin to come back to life.", "logistics": "On Hwy 89, about 10 miles south of Tahoe City and 17 miles north of South Lake Tahoe. Summer season only, roughly May through October, with beach, campground, and lodging at the Tribe-operated Meeks Bay Resort (paid parking fills early on summer weekends). The Meeks Bay Trailhead across the highway follows a gentle dirt road along the meadow, an easy family walk, and continues into Desolation Wilderness (free self-issue day permit at the trailhead, dogs on leash). Expect active restoration equipment near the meadow, with mechanical treatment resuming June 22 and running through October 2026.", "story": "The Washoe Tribe of Nevada and California is leading the restoration of Máyala Wáta, Meeks Meadow, under a stewardship agreement with the US Forest Service and in partnership with the California Tahoe Conservancy. It is a landmark Tribe-led effort in the Tahoe Basin, one of the first times a meadow here is being monitored before and after treatment. Crews are thinning encroaching lodgepole pine from roughly 280 acres, with culturally guided prescribed burns and cultivation of culturally significant native plants to follow, and the Tribe will monitor the meadow to see which plants return. Down at the bay, the Tribe is a key partner in the Forest Service-led Meeks Bay Restoration Project to remove the old marina and restore Meeks Creek's lagoon and wetland, and on June 30, 2026 the Tribe's Environmental Protection Department joined the US Fish and Wildlife Service to release more than a thousand native Lahontan cutthroat trout here, the first such partnership in the basin. The Tribe has operated Meeks Bay Resort since 1998.", "howToHelp": "Come to the free Waší∙šiw ɁitdéɁ Festival at Meeks Bay Resort, July 25 and 26, 2026, a public celebration of Washoe arts, basketry, dance, and storytelling. Camp or stay at Meeks Bay Resort, which the Tribe operates. Stay on trails, give restoration crews and revegetation areas space, and learn the Washoe story of Daaw before you visit.", "org": "Washoe Tribe of Nevada and California", "orgUrl": "https://washoetribe.us", "orgVerified": true}, {"id": "emerald-bay", "name": "Emerald Bay & Vikingsholm", "area": "Southwest Shore", "tagline": "A Scandinavian castle on Tahoe's postcard bay", "whyGo": "This is the view on every Tahoe postcard, and it somehow beats the postcard. Emerald Bay wraps around Fannette Island, the lake's only island, and hidden at the water's edge sits Vikingsholm, a 38-room Scandinavian-style mansion built in 1929 for Lora Knight. Step inside on a guided tour and you're in one of the finest examples of Scandinavian architecture in North America, complete with a living sod roof.", "logistics": "Park at the Vikingsholm lot on Highway 89 (day use fee, arrive before 9am in summer, it fills fast). The trail down is about 1 mile and steep, with a roughly 400-foot climb back up. Tours run 7 days a week from May 23 through September 30, roughly 10:30am to 4pm, about 30 minutes each, tickets first come first served at the visitor center ($18 adults, $15 students, seniors, and military, kids 6 and under free). Kid-friendly, but no dogs on the trail or beach, only at the overlook up top.", "story": "The Sierra State Parks Foundation runs the Vikingsholm house-museum itself: its guides lead the tours, and every ticket funds preservation and interpretation. The Foundation raised the money to restore the castle's famous sod roof and its watering system, and it has spent years funding studies and preservation plans for the 1929 landmark. It also built the Vikingsholm Forever endowment to keep the mansion standing for the long haul. Most recently, California State Parks completed a major round of repairs to the turret, brick chimneys, and Morning Room in 2025, and tours kept running right through the work.", "howToHelp": "Take the tour, since ticket proceeds go straight to restoration and interpretation. Give to the Vikingsholm Forever endowment at sierrastateparks.org, volunteer with the Foundation, or shop their store. They support eight state parks around Tahoe and Donner, so your help ripples well beyond the bay.", "org": "Sierra State Parks Foundation", "orgUrl": "https://www.sierrastateparks.org/vikingsholm", "orgVerified": true}, {"id": "taylor-creek", "name": "Taylor Creek & the Fall Salmon Run", "area": "South Shore", "tagline": "Where the creek runs crimson every October", "whyGo": "Every fall, thousands of kokanee salmon turn scarlet and surge up Taylor Creek to spawn, and for a few weeks the shallow water looks like a red ribbon threading through the meadow. The half-mile Rainbow Trail leads to the Stream Profile Chamber, an underground room with windows cut into the creek itself, so you stand eye to eye with the fish. It is the easiest world-class wildlife spectacle in the basin, and kids are transfixed by it.", "logistics": "On Highway 89, about 3 miles northwest of South Lake Tahoe, just past the Tallac Historic Site. Free parking, no entrance fee. Rainbow Trail is a flat, accessible half-mile loop; plan about an hour. Visitor center is open roughly late May through October. The salmon run peaks in early to mid October, with the Fall Fish Fest typically held the first weekend of October. Very family friendly. Leashed dogs are allowed on the trails but not in the marsh or the Stream Profile Chamber, and bears come to feed on salmon in fall, so give them plenty of room.", "story": "The Great Basin Institute, a conservation nonprofit founded in 1998 at the University of Nevada, Reno, is the official interpretive partner for the Forest Service's Lake Tahoe Basin Management Unit. Since 2018 it has cooperatively managed the Taylor Creek Visitor Center, staffing the site, running interpretive and STEM education programs, and co-hosting the Fall Fish Fest with the Forest Service each October. GBI has helped bring bilingual audio tours, upgraded interpretive signage, and a new elevated boardwalk to the Rainbow Trail, and in 2022 its partnership expanded to co-manage the neighboring Tallac Historic Site.", "howToHelp": "Volunteer with GBI at Taylor Creek as an environmental interpretation intern or general volunteer, or join HistoriCorps and AmeriCorps Seniors preservation crews at the adjacent Tallac Historic Site. Donate through thegreatbasininstitute.org, shop the visitor center's gift store, or simply show up for the Fall Fish Fest and bring the kids.", "org": "Great Basin Institute", "orgUrl": "https://thegreatbasininstitute.org/", "orgVerified": true}, {"id": "van-sickle", "name": "Van Sickle Bi-State Park", "area": "South Shore (Stateline)", "tagline": "Two states, one trailhead, zero excuses", "whyGo": "This is the rare park where you can walk out of a Stateline casino and be on singletrack in ten minutes, watching the whole South Shore spread out below you. It straddles the California-Nevada line, one of the only bi-state parks in the country, and a moderate climb of a mile or so delivers you to a waterfall tumbling over granite. Keep going and the connector trail carries you 3.6 miles up to the famous Tahoe Rim Trail.", "logistics": "Trailhead sits just behind Heavenly Village at Stateline, an easy walk from the casinos. Open to pedestrians year-round, sunrise to sunset; gates open to vehicles May 1 through October 31. No entrance or parking fees. The waterfall is a moderate out-and-back of roughly 2.4 miles round trip that most kids can handle; the Rim Trail connector runs 3.6 miles one way for bigger legs. Leashed dogs welcome. Best May through October, with restrooms and picnic tables at the trailhead.", "story": "Van Sickle was one of the Tahoe Fund's very first bets. When the park opened in summer 2011, the Fund granted $25,000 to support its operations, working alongside the Nevada Division of State Lands and the California Tahoe Conservancy, the two agencies that jointly run this bi-state experiment. That founding-era push coincided with the Daggett Summit spur trail, completed in 2011, the link that ties the park into the Tahoe Rim Trail and turns a casino-side stroll into a gateway to 165 miles of alpine trail.", "howToHelp": "Donate at tahoefund.org and become a Friend of Tahoe, or point your gift at a specific project like trails or aquatic invasive species work. Nevada drivers can buy a Tahoe license plate through the Plates for Powder program. Join the Stewardship Circle for a multi-year commitment, get teens involved through Teens for Tahoe, or show up for events like the annual Boat Parade.", "org": "Tahoe Fund", "orgUrl": "https://www.tahoefund.org", "orgVerified": true}, {"id": "south-shore-trails", "name": "Corral Trail & Bijou Bike Park", "area": "South Shore", "tagline": "Where volunteers built South Shore's riding soul", "whyGo": "Corral is the trail South Shore locals brag about, a berm-and-jump flow line through the pines above Meyers with more than 30 purpose-built features, from high-wall berms to tabletops and rock jumps. Down in town, Bijou Bike Park packs pump tracks, a BMX track, and three progressive jump lines into five free acres, so a five year old on a strider and a downhiller can progress side by side. Together they are the reason South Lake Tahoe shows up on every mountain biker's map.", "logistics": "Corral: from Highway 50 in Meyers, take Pioneer Trail then Oneidas Street to the dirt lot on Fountain Place Road; pedal or shuttle about 2 miles up the pavement to the trailhead. Lower Corral runs roughly 2 to 3 miles of flow, with the mellower Sidewinder option at the fork. Free, dogs common, best June through October once the trail dries out. Bijou Bike Park: 1201 Al Tahoe Blvd across from Lake Tahoe Community College, free, dawn to dusk, helmets required, strider-friendly small pump track makes it an easy family stop.", "story": "TAMBA rebuilt Lower Corral in partnership with the U.S. Forest Service starting in 2014, turning a straight, sandy old moto line into Tahoe's signature flow trail. The nonprofit raised about $25,000, the Forest Service brought in Hilride Progression Development to design it, more than 100 local riders weighed in, and roughly 70 volunteers turned out for the final build day and opening. Bijou Bike Park was a TAMBA dream from the day the group got back together in 2011: they championed it for years, chipped in fundraising toward the roughly $200,000 build, and opened it on city parkland in September 2015. Today TAMBA volunteers and its paid trail crew still maintain both, part of the 100-plus miles of Tahoe trail the organization works on every year.", "howToHelp": "Join a TAMBA volunteer trail day (tools and training provided, no experience needed), become a member at tamba.org, or donate to the trail crew fund. Bijou Bike Park accepts donations for maintenance, and TAMBA's community events and races are a fun way to give back while riding.", "org": "Tahoe Area Mountain Biking Association (TAMBA)", "orgUrl": "https://tamba.org", "orgVerified": true}];
+
+var PIN_SVG = '<svg viewBox="0 0 30 40" xmlns="http://www.w3.org/2000/svg"><path class="pin-body" d="M15 0C6.7 0 0 6.6 0 14.7 0 25.5 15 40 15 40s15-14.5 15-25.3C30 6.6 23.3 0 15 0z"/><circle class="pin-dot" cx="15" cy="14.6" r="5.4"/></svg>';
+
+function esc(s){return (s==null?"":String(s)).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+function renderPanel(d){
+  var panel = document.getElementById("panel");
+  var verify = d.orgVerified ? '<div class="verify ok">Nonprofit pairing verified</div>' : '';
+  var url = d.orgUrl && /^https?:\/\//.test(d.orgUrl) ? d.orgUrl : (d.orgUrl ? "https://"+d.orgUrl : "#");
+  panel.innerHTML =
+    '<div class="p-area">'+esc(d.area)+'</div>'+
+    '<div class="p-name">'+esc(d.name)+'</div>'+
+    '<div class="p-tag">'+esc(d.tagline)+'</div>'+
+    '<div class="p-sec"><h4>Why go</h4><p>'+esc(d.whyGo)+'</p></div>'+
+    '<div class="p-sec"><h4>Getting there</h4><p>'+esc(d.logistics)+'</p></div>'+
+    '<div class="p-sec p-story"><h4>The people behind it</h4><p><span class="p-org">'+esc(d.org)+'.</span> '+esc(d.story)+'</p>'+
+      '<div class="p-sec"><h4>How you can help</h4><p>'+esc(d.howToHelp)+'</p></div>'+
+      '<a class="cta" href="'+esc(url)+'" target="_blank" rel="noopener">Support '+esc(d.org)+'</a>'+
+      verify+'</div>';
+  panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+  document.querySelectorAll(".pin").forEach(function(p){p.classList.toggle("active", p.dataset.id===d.id);});
+}
+
+function build(){
+  var pins = document.getElementById("pins");
+  var chips = document.getElementById("chips");
+  DATA.forEach(function(d){
+    if(d.failed) return;
+    var c = COORDS[d.id]; if(!c) return;
+    var b = document.createElement("button");
+    b.className="pin"; b.dataset.id=d.id;
+    b.style.left=(c.x/10)+"%"; b.style.top=(c.y/10)+"%";
+    b.setAttribute("aria-label", d.name);
+    b.innerHTML = PIN_SVG + '<span class="pin-label">'+esc(d.name)+'</span>';
+    b.addEventListener("click", function(){renderPanel(d);});
+    pins.appendChild(b);
+
+    var ch = document.createElement("button");
+    ch.className="chip"; ch.textContent=d.name;
+    ch.addEventListener("click", function(){renderPanel(d); document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"});});
+    chips.appendChild(ch);
+  });
+}
+build();
+</script>
+</body>
+</html>
