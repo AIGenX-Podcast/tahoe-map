@@ -4,7 +4,7 @@ An illustrated, interactive map of Lake Tahoe: eleven beloved spots around the b
 
 Built as a concept prototype for the Tahoe Fund.
 
-**[View the live map](#)** ← replace with your Vercel URL once deployed
+**[View the live map →](https://aigenx-podcast.github.io/tahoe-map/)**
 
 ## How it was built
 
@@ -15,4 +15,4 @@ Built as a concept prototype for the Tahoe Fund.
 
 ## Tech
 
-Plain HTML, CSS, and vanilla JavaScript. One file. Open `index.html` directly in any browser, or deploy as a static site (this repo is set up to deploy on Vercel with zero configuration).
+Plain HTML, CSS, and vanilla JavaScript. One file. Open `index.html` directly in any browser, or deploy as a static site (hosted free on GitHub Pages).
